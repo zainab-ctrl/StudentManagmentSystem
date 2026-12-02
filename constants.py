@@ -1,0 +1,5 @@
+
+MIN_MARK = 0
+MAX_MARK = 100
+MIN_NAME_LENGTH = 1
+INVALID_INPUT_MESSAGE = "Invalid student input"

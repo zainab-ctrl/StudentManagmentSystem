@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f5f3;
+            margin: 40px;
+        }
+
+        h1 {
+            color: #365b45;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            max-width: 650px;
+            margin: auto;
+            border-radius: 10px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 90%;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            background: #547b60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #547b60;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Student Management System</h1>
+
+    <h3>Add Student</h3>
+
+    <input type="number" id="studentId" placeholder="Student ID for update">
+    <input type="text" id="name" placeholder="Student Name">
+    <input type="number" id="mark" placeholder="Student Mark (0-100)">
+
+    <button onclick="addStudent()">Add Student</button>
+    <button onclick="updateStudent()">Update Student</button>
+    <button onclick="loadStudents()">View Students</button>
+
+    <h3>Student Records</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Mark</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentList"></tbody>
+    </table>
+
+    <p id="message"></p>
+</div>
+
+<script>
+    async function loadStudents() {
+        const response = await fetch('/students');
+        const students = await response.json();
+
+        const list = document.getElementById('studentList');
+        list.innerHTML = '';
+
+        students.forEach(student => {
+            list.innerHTML += `
+                <tr>
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.mark}</td>
+                    <td>
+                        <button onclick="deleteStudent(${student.id})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    async function addStudent() {
+        const name = document.getElementById('name').value;
+        const mark = Number(document.getElementById('mark').value);
+
+        const response = await fetch('/students', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name, mark})
+        });
+
+        const result = await response.json();
+        document.getElementById('message').innerText =
+            response.ok ? 'Student added successfully!' : result.error;
+
+        loadStudents();
+    }
+
+    async function updateStudent() {
+        const id = document.getElementById('studentId').value;
+        const name = document.getElementById('name').value;
+        const mark = Number(document.getElementById('mark').value);
+
+        const response = await fetch('/students/' + id, {
+            method: 'PUT',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name, mark})
+        });
+
+        const result = await response.json();
+        document.getElementById('message').innerText =
+            response.ok ? 'Student updated successfully!' : result.error;
+
+        loadStudents();
+    }
+
+    async function deleteStudent(id) {
+        const response = await fetch('/students/' + id, {
+            method: 'DELETE'
+        });
+
+        const result = await response.json();
+        document.getElementById('message').innerText = result.message || result.error;
+
+        loadStudents();
+    }
+
+    loadStudents();
+</script>
+
+</body>
+</html>
